@@ -1,0 +1,27 @@
+services:
+  runtime:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_PATH: /data/runtime.db
+      HTTP_ALLOW_NETWORK: "false"
+      LOG_LEVEL: INFO
+    volumes:
+      - runtime-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  runtime-data:
